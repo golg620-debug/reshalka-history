@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Решалка • История</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-soft: #eef2f7;
+      --line: #e2e8f0;
+      --dark: #0f172a;
+      --dark-soft: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-press: #4338ca;
+      --accent-soft: #eef2ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --ok-line: #86efac;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --err-line: #fca5a5;
+      --radius-card: 24px;
+      --radius-pill: 999px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font-family: inherit; }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding: calc(var(--safe-top) + 14px) 16px calc(108px + var(--safe-bottom));
+      flex: 1;
+    }
+    .view.active {
+      display: flex;
+      animation: pageIn 0.28s var(--ease) both;
+    }
+    .view.no-dock { padding-bottom: calc(24px + var(--safe-bottom)); }
+
+    @keyframes pageIn {
+      from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+      to { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    /* === ШАПКА === */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .back-btn:active { transform: scale(0.92); }
+    .subj-chip {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .counter-txt {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === КНОПКИ (ВСЕ ПИЛЮЛИ 999px) === */
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-pill);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s var(--ease), opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:active { background: var(--accent-press); }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); }
+    .btn-link {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* === 01. ВХОД === */
+    .welcome-card {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 28px;
+      padding: 28px 22px;
+      flex: 1;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-badge {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .welcome-title {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.12;
+      text-transform: uppercase;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+    .welcome-sub {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .name-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--line);
+      background: var(--surface-soft);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .name-input:focus { border-color: var(--accent); background: #fff; }
+
+    /* === 02. ГЛАВНАЯ === */
+    .dark-hero {
+      background: var(--dark);
+      color: #fff;
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hero-nums {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: #fff;
+    }
+    .hero-nums span {
+      font-size: 20px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+    }
+    .seg-bar span {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.3s ease;
+    }
+    .seg-bar span.on { background: var(--accent); }
+    .hero-note {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .sec-title {
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.2px;
+      margin: 6px 0 -2px;
+    }
+
+    .hw-card {
+      background: var(--surface-soft);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hw-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hw-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hw-num.done { background: #e2e8f0; color: var(--dark); }
+    .hw-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .hw-meta { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .prog-line {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: #dce3ee;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--dark);
+      border-radius: var(--radius-pill);
+      transition: width 0.4s var(--ease);
+    }
+    .hw-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* === МИНИ-РЕЙТИНГ И ПОДИУМ === */
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+      gap: 8px;
+      margin: 6px 0;
+    }
+    .pod-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .pod-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .pod-box {
+      width: 100%;
+      border-radius: 18px;
+      padding: 12px 8px;
+      background: var(--surface-soft);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 68px;
+    }
+    .pod-box.first {
+      background: var(--dark);
+      color: #fff;
+      min-height: 92px;
+    }
+    .pod-rank { font-size: 16px; font-weight: 800; }
+    .pod-pct { font-size: 12px; font-weight: 700; opacity: 0.8; }
+
+    /* === 03. ТРЕНИРОВКА === */
+    .train-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .train-title {
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .all-topics-btn {
+      width: 100%;
+      border: none;
+      border-radius: 22px;
+      padding: 15px 16px;
+      background: var(--dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .all-topics-btn:not(.active) { background: var(--surface-soft); color: var(--text); }
+    .check-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .active .check-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .topic-tile {
+      border: 1.5px solid transparent;
+      border-radius: 20px;
+      padding: 14px;
+      background: var(--surface-soft);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .topic-tile.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .topic-tile-name { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+    .topic-tile-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+    /* === 04 & 05. ЗАДАНИЕ === */
+    .q-card {
+      background: var(--dark);
+      color: #fff;
+      border-radius: var(--radius-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .opts-list { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      width: 100%;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-pill);
+      padding: 13px 16px;
+      background: var(--surface-soft);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .opt-btn:active { transform: scale(0.98); }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+    .opt-btn.err { background: var(--err-bg); border-color: var(--err-line); color: var(--err); }
+    .opt-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-num { background: var(--accent); color: #fff; }
+    .opt-btn.ok .opt-num { background: var(--ok); color: #fff; }
+    .opt-btn.err .opt-num { background: var(--err); color: #fff; }
+
+    .explain-box {
+      display: none;
+      border-radius: 20px;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .explain-box.show { display: block; animation: pageIn 0.24s var(--ease); }
+
+    /* === 06. РЕЗУЛЬТАТ === */
+    .res-hero {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 28px;
+      padding: 24px 20px;
+      flex: 1;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .res-pct {
+      font-size: 64px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--accent);
+      margin: 18px 0 6px;
+    }
+    .res-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .res-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .res-pill.accent { background: var(--accent); color: #fff; }
+
+    /* === 07. РЕЙТИНГ === */
+    .lb-list { display: flex; flex-direction: column; gap: 8px; }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .lb-left { display: flex; align-items: center; gap: 12px; }
+    .lb-rank { width: 24px; color: var(--muted); font-weight: 800; }
+    .my-rank-pill {
+      margin-top: auto;
+      padding: 14px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    /* === МОДАЛКА «СООБЩИТЬ ОБ ОШИБКЕ» (05) === */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 28px 28px 0 0;
+      padding: 20px 16px calc(22px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: pageIn 0.24s var(--ease);
+    }
+    .modal-textarea {
+      width: 100%;
+      min-height: 96px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--line);
+      font-size: 14px;
+      font-weight: 600;
+      resize: none;
+      outline: none;
+    }
+    .modal-textarea:focus { border-color: var(--accent); }
+
+    /* === НИЖНИЙ ДОК (2 ВКЛАДКИ КАК В РЕФЕРЕНСЕ) === */
+    .dock-wrap {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(14px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .dock-wrap.hidden { display: none; }
+    .dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 488px;
+      background: var(--dark);
+      border-radius: var(--radius-pill);
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
+    }
+    .dock-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 12px 10px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .dock-btn.active { background: var(--accent); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 01. ВХОД -->
+    <section class="view no-dock active" id="v-login">
+      <div class="topbar">
+        <h1 class="brand">Решалка</h1>
+        <div class="subj-chip">История</div>
+      </div>
+
+      <div class="welcome-card">
+        <div class="welcome-badge">История Беларуси • Всемирная</div>
+        <h2 class="welcome-title">Привет!<br>Давай найдём тебя в списке учеников</h2>
+        <p class="welcome-sub">Тренажёр по датам, событиям, личностям и терминам для подготовки к ЦЭ / ЦТ.</p>
+      </div>
+
+      <input class="name-input" id="login-name" type="text" maxlength="28" placeholder="Твоё имя или фамилия..." />
+      <button class="btn btn-accent" id="btn-login">Войти в приложение</button>
+    </section>
+
+    <!-- 02. ГЛАВНАЯ — ДОМАШНИЕ ЗАДАНИЯ -->
+    <section class="view" id="v-home">
+      <div class="topbar">
+        <h1 class="brand">Решалка</h1>
+        <div class="subj-chip">История</div>
+      </div>
+
+      <div class="dark-hero">
+        <div class="hero-top">
+          <span>Цель недели</span>
+          <span id="goal-left">Осталось 50</span>
+        </div>
+        <div class="hero-nums"><b id="goal-now">0</b><span>/50</span></div>
+        <div class="seg-bar" id="goal-segs"></div>
+        <p class="hero-note">В цель входят правильные ответы в тренировке и завершённых домашних работах.</p>
+        <button class="btn btn-accent" id="btn-hero-go">Приступить к выполнению</button>
+      </div>
+
+      <h2 class="sec-title">Домашние задания</h2>
+      <div id="hw-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+      <h2 class="sec-title">Рейтинг домашки</h2>
+      <div class="podium" id="home-podium"></div>
+      <div style="font-size:12.5px; font-weight:700; color:var(--muted);" id="home-my-rank">Ты — 4 место • 0%</div>
+      <button class="btn btn-dark" id="btn-open-rating">Смотреть весь рейтинг</button>
+    </section>
+
+    <!-- 03. ТРЕНИРОВКА — ВЫБОР ТЕМ -->
+    <section class="view" id="v-train">
+      <div class="topbar">
+        <h1 class="brand">Решалка</h1>
+        <div class="subj-chip">История</div>
+      </div>
+
+      <div class="train-head">
+        <h2 class="train-title">Тренировка</h2>
+        <div style="text-align:right; font-size:13px; font-weight:800;"><span id="train-goal">0</span>/50</div>
+      </div>
+
+      <button class="all-topics-btn active" id="btn-all-topics">
+        <div class="check-dot">✓</div>
+        <div>
+          <div style="font-size:14.5px; font-weight:800;">ВСЕ ТЕМЫ</div>
+          <div style="font-size:12px; opacity:0.75; margin-top:2px;">Тренировать все периоды сразу</div>
+        </div>
+      </button>
+
+      <div class="topics-grid" id="topics-grid"></div>
+      <button class="btn btn-accent" id="btn-start-train" style="margin-top:auto;">Начать тренировку</button>
+    </section>
+
+    <!-- 04. ЗАДАНИЕ -->
+    <section class="view no-dock" id="v-quiz">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="back-btn" id="btn-quiz-back">←</button>
+          <h1 class="brand">Решалка</h1>
+        </div>
+        <div class="counter-txt" id="q-counter">01/10</div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-meta">
+          <span id="q-topic-lbl">ВКЛ • ЗАДАНИЕ 1</span>
+          <span id="q-pct-lbl">0% ПРОЙДЕНО</span>
+        </div>
+        <div class="seg-bar" id="q-segs"></div>
+        <p class="q-text" id="q-text"></p>
+      </div>
+
+      <div class="opts-list" id="q-opts"></div>
+      <div class="explain-box" id="q-explain"></div>
+
+      <div style="margin-top:auto; display:flex; flex-direction:column; gap:6px;">
+        <button class="btn btn-accent" id="btn-answer" disabled>Ответить</button>
+        <button class="btn btn-dark" id="btn-next" style="display:none;">Дальше →</button>
+        <button class="btn btn-link" id="btn-report">Сообщить об ошибке</button>
+      </div>
+    </section>
+
+    <!-- 06. РЕЗУЛЬТАТ -->
+    <section class="view no-dock" id="v-result">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="back-btn" id="btn-res-back">←</button>
+          <h1 class="brand">Решалка</h1>
+        </div>
+      </div>
+
+      <div class="res-hero">
+        <div>
+          <div style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase;" id="res-sub-title">ДОМАШНЕЕ ЗАДАНИЕ</div>
+          <div style="font-size:22px; font-weight:800; margin-top:4px;">РЕЗУЛЬТАТ</div>
+          <div class="res-pct" id="res-pct">0%</div>
+          <div style="font-size:14px; font-weight:700; color:#cbd5e1;" id="res-count">0 из 10</div>
+        </div>
+        <div class="res-pills">
+          <span class="res-pill" id="res-best">Лучший результат: 0%</span>
+          <span class="res-pill accent" id="res-added">+0 к цели недели</span>
+        </div>
+      </div>
+
+      <button class="btn btn-accent" id="btn-retry">Решить ещё раз</button>
+      <button class="btn btn-link" id="btn-to-home">К домашним работам</button>
+    </section>
+
+    <!-- 07. РЕЙТИНГ ДОМАШКИ -->
+    <section class="view no-dock" id="v-rating">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="back-btn" id="btn-rat-back">←</button>
+          <h1 class="brand">Решалка</h1>
+        </div>
+      </div>
+
+      <h2 class="sec-title" style="margin-top:0;">Рейтинг домашки</h2>
+      <div class="podium" id="full-podium"></div>
+      <div class="lb-list" id="lb-list"></div>
+      <div class="my-rank-pill" id="my-rank-bar">
+        <span>4 • Ты</span>
+        <span>0%</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 05. МОДАЛКА «СООБЩИТЬ ОБ ОШИБКЕ» -->
+  <div class="modal-bg" id="report-modal">
+    <div class="modal-sheet">
+      <div style="font-size:17px; font-weight:800; text-transform:uppercase;">Сообщить об ошибке</div>
+      <textarea class="modal-textarea" id="report-text" placeholder="Комментарий (необязательно)..."></textarea>
+      <button class="btn btn-accent" id="btn-send-report">Отправить</button>
+      <button class="btn btn-link" id="btn-cancel-report">Отмена</button>
+    </div>
+  </div>
+
+  <!-- НИЖНИЙ ДОК -->
+  <div class="dock-wrap hidden" id="dock-wrap">
+    <nav class="dock">
+      <button class="dock-btn active" data-tab="v-home">Домашние задания</button>
+      <button class="dock-btn" data-tab="v-train">Тренировка</button>
+    </nav>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    try {
+      tg?.ready();
+      tg?.expand();
+      tg?.setHeaderColor?.("#ffffff");
+      tg?.setBackgroundColor?.("#f4f6fa");
+    } catch (e) {}
+
+    /* === БАЗА ВОПРОСОВ ПО ИСТОРИИ БЕЛАРУСИ В КОНТЕКСТЕ ВСЕМИРНОЙ === */
+    const TOPICS = [
+      { id: "polotsk", name: "Полоцкое княжество", sub: "IX–XIII вв." },
+      { id: "vkl", name: "Великое Княжество Литовское", sub: "XIII–XVI вв." },
+      { id: "rp", name: "Речь Посполитая", sub: "1569–1795 гг." },
+      { id: "imp", name: "В составе Российской империи", sub: "Конец XVIII–начало XX в." },
+      { id: "bssr", name: "БССР и ВОВ", sub: "1917–1991 гг." },
+      { id: "modern", name: "Современная Беларусь", sub: "С 1991 г." }
+    ];
+
+    const QUESTIONS = [
+      { id: 1, topic: "polotsk", q: "В каком году Полоцк впервые упоминается в «Повести временных лет»?", opts: ["862 г.", "980 г.", "1067 г.", "1127 г."], ans: 0, exp: "Полоцк впервые упоминается в летописи под 862 годом — это древнейший город Беларуси." },
+      { id: 2, topic: "polotsk", q: "Какое событие произошло 3 марта 1067 года?", opts: ["Крещение Полоцка", "Битва на реке Немиге", "Основание Туровского княжества", "Строительство Софийского собора"], ans: 1, exp: "3 марта 1067 г. состоялась битва на Немиге между Всеславом Брячиславичем и сыновьями Ярослава Мудрого; под этим же годом впервые упомянут Минск." },
+      { id: 3, topic: "vkl", q: "В каком году была заключена Кревская уния между ВКЛ и Польшей?", opts: ["1385 г.", "1410 г.", "1529 г.", "1569 г."], ans: 0, exp: "Кревская уния 1385 года объединила ВКЛ и Королевство Польское династическим союзом при Ягайло." },
+      { id: 4, topic: "vkl", q: "Какая битва 15 июля 1410 года остановила агрессию Тевтонского ордена?", opts: ["Битва на Синих Водах", "Грюнвальдская битва", "Битва под Оршей", "Битва при Кирхгольме"], ans: 1, exp: "В Грюнвальдской битве 1410 г. объединённое войско ВКЛ и Польши под командованием Витовта и Ягайло разгромило крестоносцев." },
+      { id: 5, topic: "vkl", q: "В каком году был утверждён Первый Статут ВКЛ?", opts: ["1447 г.", "1492 г.", "1529 г.", "1588 г."], ans: 2, exp: "Первый Статут ВКЛ был утверждён в 1529 г., Второй — в 1566 г., Третий — в 1588 г." },
+      { id: 6, topic: "rp", q: "В результате какой унии 1569 года образовалась Речь Посполитая?", opts: ["Кревской", "Городельской", "Люблинской", "Брестской"], ans: 2, exp: "Люблинская уния 1569 г. объединила ВКЛ и Королевство Польское в федеративное государство — Речь Посполитую." },
+      { id: 7, topic: "rp", q: "Какое событие произошло в 1596 году?", opts: ["Заключение Брестской церковной унии", "Издание «Псалтыри» Ф. Скориной", "Первый раздел Речи Посполитой", "Принятие Конституции 3 мая"], ans: 0, exp: "В 1596 г. в Бресте была принята церковная уния, создавшая униатскую (греко-католическую) церковь." },
+      { id: 8, topic: "imp", q: "В каком году завершился Третий раздел Речи Посполитой и все белорусские земли вошли в состав Российской империи?", opts: ["1772 г.", "1793 г.", "1795 г.", "1812 г."], ans: 2, exp: "Три раздела Речи Посполитой прошли в 1772, 1793 и 1795 годах." },
+      { id: 9, topic: "imp", q: "Кто возглавил восстание 1863–1864 годов на территории Беларуси и Литвы?", opts: ["Тадеуш Костюшко", "Кастусь Калиновский", "Михал Клеофас Огинский", "Ян Снядецкий"], ans: 1, exp: "Кастусь Калиновский руководил восстанием в Беларуси и издавал первую белорусскоязычную газету «Мужицкая правда»." },
+      { id: 10, topic: "bssr", q: "Когда была провозглашена Советская Социалистическая Республика Белоруссия (ССРБ)?", opts: ["25 марта 1918 г.", "1 января 1919 г.", "30 декабря 1922 г.", "17 сентября 1939 г."], ans: 1, exp: "1 января 1919 г. в Смоленске был обнародован Манифест о провозглашении ССРБ." },
+      { id: 11, topic: "bssr", q: "В каком году началась операция «Багратион» по освобождению Беларуси?", opts: ["1942 г.", "1943 г.", "1944 г.", "1945 г."], ans: 2, exp: "Белорусская стратегическая наступательная операция «Багратион» проходила с 23 июня по 29 августа 1944 г." },
+      { id: 12, topic: "modern", q: "В каком году была принята Конституция Республики Беларусь?", opts: ["1990 г.", "1991 г.", "1994 г.", "1996 г."], ans: 2, exp: "Конституция Республики Беларусь была принята Верховным Советом 15 марта 1994 года." }
+    ];
+
+    const HOMEWORKS = [
+      { id: "hw1", num: 1, title: "ДЗ 1. Древность и ВКЛ", deadline: "Осталось 3 дн.", qIds: [1, 2, 3, 4, 5] },
+      { id: "hw2", num: 2, title: "ДЗ 2. Новое и Новейшее время", deadline: "Осталось 6 дн.", qIds: [6, 7, 8, 9, 10, 11, 12] }
+    ];
+
+    const DEMO_PLAYERS = [
+      { name: "Ковалёва А. С.", pct: 100 },
+      { name: "Мельник Д. А.", pct: 96 },
+      { name: "Журавлёв В. И.", pct: 92 },
+      { name: "Савицкий И. П.", pct: 88 },
+      { name: "Лис Е. А.", pct: 84 },
+      { name: "Новик М. С.", pct: 80 }
+    ];
+
+    /* === СОСТОЯНИЕ === */
+    const STORE_KEY = "reshalka_history_v1";
+    let state = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(STORE_KEY)) || {
+          name: "",
+          weeklyPoints: 0,
+          weeklyGoal: 50,
+          bestHw: {},
+          progressHw: {}
+        };
+      } catch (e) {
+        return { name: "", weeklyPoints: 0, weeklyGoal: 50, bestHw: {}, progressHw: {} };
+      }
+    })();
+
+    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+    let selectedTopics = new Set(); // пусто = все темы
+    let session = null;
+
+    function showView(id, dock = true) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("dock-wrap").classList.toggle("hidden", !dock);
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      window.scrollTo(0, 0);
+    }
+
+    function renderSegs(el, filled, total = 12) {
+      const n = Math.round((filled / Math.max(1, total)) * 12);
+      el.innerHTML = Array.from({ length: 12 }, (_, i) => `<span class="${i < n ? "on" : ""}"></span>`).join("");
+    }
+
+    function getMyAvgPct() {
+      const vals = Object.values(state.bestHw);
+      if (!vals.length) return 0;
+      return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    }
+
+    function buildLeaderboard() {
+      const me = { name: state.name || "Ты", pct: getMyAvgPct(), isMe: true };
+      return [...DEMO_PLAYERS, me].sort((a, b) => b.pct - a.pct);
+    }
+
+    function renderPodium(el, list) {
+      const top = [list[1], list[0], list[2]].filter(Boolean);
+      const ranks = [2, 1, 3];
+      el.innerHTML = top.map((p, i) => `
+        <div class="pod-col">
+          <div class="pod-name">${p.name}</div>
+          <div class="pod-box ${ranks[i] === 1 ? "first" : ""}">
+            <div class="pod-rank">${ranks[i]}</div>
+            <div class="pod-pct">${p.pct}%</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHome() {
+      const left = Math.max(0, state.weeklyGoal - state.weeklyPoints);
+      document.getElementById("goal-now").textContent = state.weeklyPoints;
+      document.getElementById("goal-left").textContent = left ? `${left} осталось` : "Цель выполнена!";
+      renderSegs(document.getElementById("goal-segs"), state.weeklyPoints, state.weeklyGoal);
+
+      const hwWrap = document.getElementById("hw-list");
+      hwWrap.innerHTML = "";
+      HOMEWORKS.forEach(hw => {
+        const done = state.progressHw[hw.id] || 0;
+        const best = state.bestHw[hw.id];
+        const total = hw.qIds.length;
+        const pct = Math.round((done / total) * 100);
+        const card = document.createElement("div");
+        card.className = "hw-card";
+        card.innerHTML = `
+          <div class="hw-head">
+            <div class="hw-num ${best !== undefined ? "done" : ""}">${hw.num}</div>
+            <div>
+              <h3 class="hw-title">${hw.title}</h3>
+              <div class="hw-meta">${hw.deadline}</div>
+            </div>
+          </div>
+          <div class="prog-line"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div class="hw-stats">
+            <span>Решено ${done} из ${total}</span>
+            <span>${best !== undefined ? `Лучший результат: ${best}%` : ""}</span>
+          </div>
+          <button class="btn ${best !== undefined ? "btn-dark" : "btn-accent"}">${best !== undefined ? "Решить ещё раз" : (done > 0 ? "Продолжить" : "Начать")}</button>
+        `;
+        card.querySelector("button").onclick = () => startQuiz({ mode: "hw", hwId: hw.id, title: hw.title, qIds: hw.qIds });
+        hwWrap.appendChild(card);
+      });
+
+      const lb = buildLeaderboard();
+      renderPodium(document.getElementById("home-podium"), lb);
+      const myIdx = lb.findIndex(x => x.isMe);
+      document.getElementById("home-my-rank").textContent = `Ты — ${myIdx + 1} место • ${lb[myIdx].pct}%`;
+    }
+
+    function renderTrain() {
+      document.getElementById("train-goal").textContent = state.weeklyPoints;
+      document.getElementById("btn-all-topics").classList.toggle("active", selectedTopics.size === 0);
+
+      const grid = document.getElementById("topics-grid");
+      grid.innerHTML = "";
+      TOPICS.forEach(t => {
+        const active = selectedTopics.has(t.id);
+        const btn = document.createElement("button");
+        btn.className = "topic-tile" + (active ? " active" : "");
+        btn.innerHTML = `
+          <div class="check-dot">${active ? "✓" : ""}</div>
+          <div class="topic-tile-name">${t.name}</div>
+          <div class="topic-tile-sub">${t.sub}</div>
+        `;
+        btn.onclick = () => {
+          if (selectedTopics.has(t.id)) selectedTopics.delete(t.id);
+          else selectedTopics.add(t.id);
+          renderTrain();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderRating() {
+      const lb = buildLeaderboard();
+      renderPodium(document.getElementById("full-podium"), lb);
+      document.getElementById("lb-list").innerHTML = lb.slice(3).map((p, i) => `
+        <div class="lb-row">
+          <div class="lb-left"><span class="lb-rank">${i + 4}</span><span>${p.name}</span></div>
+          <span>${p.pct}%</span>
+        </div>
+      `).join("");
+      const myIdx = lb.findIndex(x => x.isMe);
+      document.getElementById("my-rank-bar").innerHTML = `
+        <span>${myIdx + 1} • Ты — ${myIdx + 1} место</span>
+        <span>${lb[myIdx].pct}%</span>
+      `;
+    }
+
+    /* === КВИЗ === */
+    function startQuiz({ mode, hwId = null, title, qIds }) {
+      session = { mode, hwId, title, qIds: [...qIds], idx: 0, correct: 0, picked: null, checked: false };
+      showView("v-quiz", false);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS.find(x => x.id === session.qIds[session.idx]);
+      const total = session.qIds.length;
+      const pct = Math.round((session.idx / total) * 100);
+      const topicObj = TOPICS.find(t => t.id === q.topic);
+
+      document.getElementById("q-counter").textContent = `${String(session.idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
+      document.getElementById("q-topic-lbl").textContent = `${topicObj ? topicObj.name : "История"} • ${session.idx + 1} из ${total}`;
+      document.getElementById("q-pct-lbl").textContent = `${pct}% пройдено`;
+      renderSegs(document.getElementById("q-segs"), session.idx, total);
+      document.getElementById("q-text").textContent = q.q;
+
+      const optsWrap = document.getElementById("q-opts");
+      optsWrap.innerHTML = "";
+      q.opts.forEach((text, i) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.innerHTML = `<span class="opt-num">${i + 1}</span><span>${text}</span>`;
+        b.onclick = () => {
+          if (session.checked) return;
+          session.picked = i;
+          optsWrap.querySelectorAll(".opt-btn").forEach((el, idx) => el.classList.toggle("selected", idx === i));
+          document.getElementById("btn-answer").disabled = false;
+        };
+        optsWrap.appendChild(b);
+      });
+
+      document.getElementById("q-explain").classList.remove("show");
+      document.getElementById("btn-answer").style.display = "inline-flex";
+      document.getElementById("btn-answer").disabled = true;
+      document.getElementById("btn-next").style.display = "none";
+    }
+
+    function checkAnswer() {
+      if (session.checked || session.picked === null) return;
+      session.checked = true;
+      const q = QUESTIONS.find(x => x.id === session.qIds[session.idx]);
+      const ok = session.picked === q.ans;
+      if (ok) session.correct++;
+
+      document.querySelectorAll("#q-opts .opt-btn").forEach((el, i) => {
+        el.classList.remove("selected");
+        if (i === q.ans) el.classList.add("ok");
+        else if (i === session.picked && !ok) el.classList.add("err");
+      });
+
+      const exp = document.getElementById("q-explain");
+      exp.textContent = q.exp;
+      exp.classList.add("show");
+
+      document.getElementById("btn-answer").style.display = "none";
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.textContent = session.idx + 1 < session.qIds.length ? "Дальше →" : "Посмотреть результат";
+      nextBtn.style.display = "inline-flex";
+    }
+
+    function finishQuiz() {
+      const total = session.qIds.length;
+      const pct = Math.round((session.correct / total) * 100);
+      state.weeklyPoints += session.correct;
+      if (session.mode === "hw" && session.hwId) {
+        state.progressHw[session.hwId] = total;
+        state.bestHw[session.hwId] = Math.max(state.bestHw[session.hwId] || 0, pct);
+      }
+      save();
+
+      document.getElementById("res-sub-title").textContent = session.title;
+      document.getElementById("res-pct").textContent = `${pct}%`;
+      document.getElementById("res-count").textContent = `${session.correct} из ${total}`;
+      const best = session.hwId ? state.bestHw[session.hwId] : pct;
+      document.getElementById("res-best").textContent = `Лучший результат: ${best}%`;
+      document.getElementById("res-added").textContent = `+${session.correct} к цели недели`;
+
+      showView("v-result", false);
+    }
+
+    /* === СОБЫТИЯ === */
+    document.getElementById("btn-login").onclick = () => {
+      const val = document.getElementById("login-name").value.trim();
+      state.name = val || tg?.initDataUnsafe?.user?.first_name || "Ученик";
+      save();
+      renderHome();
+      showView("v-home", true);
+    };
+
+    document.getElementById("btn-hero-go").onclick = () => {
+      const hw = HOMEWORKS[0];
+      startQuiz({ mode: "hw", hwId: hw.id, title: hw.title, qIds: hw.qIds });
+    };
+
+    document.getElementById("btn-open-rating").onclick = () => {
+      renderRating();
+      showView("v-rating", false);
+    };
+    document.getElementById("btn-rat-back").onclick = () => { renderHome(); showView("v-home", true); };
+
+    document.getElementById("btn-all-topics").onclick = () => {
+      selectedTopics.clear();
+      renderTrain();
+    };
+
+    document.getElementById("btn-start-train").onclick = () => {
+      const pool = selectedTopics.size === 0
+        ? QUESTIONS.map(q => q.id)
+        : QUESTIONS.filter(q => selectedTopics.has(q.topic)).map(q => q.id);
+      startQuiz({ mode: "train", title: "Тренировка", qIds: pool });
+    };
+
+    document.getElementById("btn-quiz-back").onclick = () => { renderHome(); showView("v-home", true); };
+    document.getElementById("btn-answer").onclick = checkAnswer;
+    document.getElementById("btn-next").onclick = () => {
+      session.idx++;
+      session.picked = null;
+      session.checked = false;
+      if (session.idx < session.qIds.length) renderQuestion();
+      else finishQuiz();
+    };
+
+    document.getElementById("btn-retry").onclick = () => {
+      startQuiz({ mode: session.mode, hwId: session.hwId, title: session.title, qIds: session.qIds });
+    };
+    const backToHome = () => { renderHome(); showView("v-home", true); };
+    document.getElementById("btn-res-back").onclick = backToHome;
+    document.getElementById("btn-to-home").onclick = backToHome;
+
+    // Модалка «Сообщить об ошибке»
+    document.getElementById("btn-report").onclick = () => {
+      document.getElementById("report-text").value = "";
+      document.getElementById("report-modal").classList.add("open");
+    };
+    document.getElementById("btn-cancel-report").onclick = () => document.getElementById("report-modal").classList.remove("open");
+    document.getElementById("btn-send-report").onclick = () => {
+      document.getElementById("report-modal").classList.remove("open");
+      tg?.showAlert?.("Спасибо! Сообщение об ошибке отправлено.");
+    };
+
+    // Нижний док
+    document.querySelectorAll(".dock-btn").forEach(btn => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        if (tab === "v-home") renderHome();
+        if (tab === "v-train") renderTrain();
+        showView(tab, true);
+      };
+    });
+
+    // Автозаполнение имени из Telegram
+    const tgName = tg?.initDataUnsafe?.user?.first_name;
+    if (tgName && !state.name) document.getElementById("login-name").value = tgName;
+    if (state.name) {
+      renderHome();
+      showView("v-home", true);
+    }
+  </script>
+</body>
+</html>
