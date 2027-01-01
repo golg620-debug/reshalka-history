@@ -139,6 +139,7 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-accent:active { background: var(--accent-press); }
     .btn-dark { background: var(--dark); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); }
     .btn-link {
       background: transparent;
       color: var(--muted);
@@ -253,8 +254,9 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
+    .hw-card.empty { opacity: 0.55; }
     .hw-head { display: flex; align-items: center; gap: 12px; }
     .hw-num {
       width: 38px;
@@ -269,12 +271,14 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .hw-num.done { background: #e2e8f0; color: var(--dark); }
-    .hw-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .hw-num.done { background: var(--ok-bg); color: var(--ok); }
+    .hw-title { font-size: 14.5px; font-weight: 800; margin: 0; line-height: 1.25; }
     .hw-meta { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .prog-line { height: 6px; border-radius: var(--radius-pill); background: #dce3ee; overflow: hidden; }
     .prog-fill { height: 100%; background: var(--dark); border-radius: var(--radius-pill); transition: width 0.4s var(--ease); }
     .hw-stats { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row > * { flex: 1; }
 
     .train-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
     .train-title { font-size: 24px; font-weight: 800; text-transform: uppercase; margin: 0; }
@@ -321,7 +325,8 @@
       transition: border-color 0.16s ease, background 0.16s ease;
     }
     .topic-tile.active { background: var(--accent-soft); border-color: var(--accent); }
-    .topic-tile-name { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+    .topic-tile.disabled { opacity: 0.45; pointer-events: none; }
+    .topic-tile-name { font-size: 13px; font-weight: 800; line-height: 1.25; }
     .topic-tile-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); }
 
     .q-card {
@@ -331,16 +336,27 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .q-meta {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       font-size: 11px;
       font-weight: 700;
       color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+    }
+    .q-src-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
     }
     .q-text {
       font-size: 15px;
@@ -390,12 +406,45 @@
     .opt-btn.ok .opt-num { background: var(--ok); color: #fff; }
     .opt-btn.err .opt-num { background: var(--err); color: #fff; }
 
-    .hint-txt {
-      font-size: 12px;
+    /* === СООТВЕТСТВИЕ (КЛИКАБЕЛЬНЫЕ ПИЛЮЛИ) === */
+    .match-legend {
+      background: var(--surface-soft);
+      border-radius: 20px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--muted);
-      padding: 0 8px;
+      line-height: 1.38;
+      color: var(--text);
     }
+    .match-row {
+      background: var(--surface-soft);
+      border-radius: 20px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .match-row-txt { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+    .match-btns { display: flex; gap: 6px; }
+    .match-pill {
+      flex: 1;
+      padding: 9px 4px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .match-pill.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .match-pill.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .match-pill.err { background: var(--err); border-color: var(--err); color: #fff; }
+
+    .hint-txt { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 8px; }
 
     .explain-box {
       display: none;
@@ -415,7 +464,7 @@
       border-radius: 28px;
       padding: 24px 20px;
       flex: 1;
-      min-height: 310px;
+      min-height: 300px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -521,16 +570,16 @@
       </div>
 
       <div class="welcome-card">
-        <div class="welcome-badge">ЦЭ / ЦТ • РТ • ДРТ</div>
-        <h2 class="welcome-title">Привет!<br>Начнём подготовку по истории</h2>
-        <p class="welcome-sub">Полная база вариантов ДРТ 2026, ЦЭ/ЦТ 2025–2026 и РТ 2025–2027.</p>
+        <div class="welcome-badge">Программа РИКЗ • По эпохам</div>
+        <h2 class="welcome-title">Привет!<br>Нарешиваем историю по порядку</h2>
+        <p class="welcome-sub">Все задания из РТ 2025–2027, сборников ЦЭ/ЦТ 2025–2026 и ДРТ 2026, разложенные по разделам от Древности до XXI века.</p>
       </div>
 
       <input class="pill-input" id="login-name" type="text" maxlength="28" placeholder="Твоё имя..." />
       <button class="btn btn-accent" id="btn-login">Войти в приложение</button>
     </section>
 
-    <!-- 02. ГЛАВНАЯ — ВАРИАНТЫ -->
+    <!-- 02. ГЛАВНАЯ — РАЗДЕЛЫ РИКЗ ПО НАРАСТАЮЩЕЙ -->
     <section class="view" id="v-home">
       <div class="topbar">
         <h1 class="brand">Решалка</h1>
@@ -545,14 +594,14 @@
         <div class="hero-nums"><b id="goal-now">0</b><span>/100</span></div>
         <div class="seg-bar" id="goal-segs"></div>
         <p class="hero-note" id="hero-total-note">Загружено заданий: 0</p>
-        <button class="btn btn-accent" id="btn-hero-go">Начать первый вариант</button>
+        <button class="btn btn-accent" id="btn-hero-go">Начать с 1-го раздела</button>
       </div>
 
-      <h2 class="sec-title">Варианты (ДРТ, ЦЭ/ЦТ, РТ)</h2>
-      <div id="hw-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <h2 class="sec-title">Разделы по программе РИКЗ</h2>
+      <div id="sec-list" style="display:flex; flex-direction:column; gap:12px;"></div>
     </section>
 
-    <!-- 03. ТРЕНИРОВКА — ВЫБОР ПЕРИОДОВ -->
+    <!-- 03. ТРЕНИРОВКА — ВЫБОР РАЗДЕЛОВ И ОШИБОК -->
     <section class="view" id="v-train">
       <div class="topbar">
         <h1 class="brand">Решалка</h1>
@@ -567,8 +616,16 @@
       <button class="all-topics-btn active" id="btn-all-topics">
         <div class="check-dot">✓</div>
         <div>
-          <div style="font-size:14.5px; font-weight:800;" id="all-topics-title">ВСЕ ТЕМЫ</div>
+          <div style="font-size:14.5px; font-weight:800;" id="all-topics-title">ВСЕ ЗАГРУЖЕННЫЕ РАЗДЕЛЫ</div>
           <div style="font-size:12px; opacity:0.75; margin-top:2px;">Случайный микс из 20 заданий</div>
+        </div>
+      </button>
+
+      <button class="all-topics-btn" id="btn-mistakes-train" style="display:none;">
+        <div class="check-dot">!</div>
+        <div>
+          <div style="font-size:14.5px; font-weight:800;">РАБОТА НАД ОШИБКАМИ</div>
+          <div style="font-size:12px; opacity:0.75; margin-top:2px;" id="mistakes-sub">0 заданий</div>
         </div>
       </button>
 
@@ -583,15 +640,16 @@
           <button class="back-btn" id="btn-quiz-back">←</button>
           <h1 class="brand">Решалка</h1>
         </div>
-        <div class="counter-txt" id="q-counter">01/38</div>
+        <div class="counter-txt" id="q-counter">01/44</div>
       </div>
 
       <div class="q-card">
         <div class="q-meta">
-          <span id="q-topic-lbl">ИСТОРИЯ</span>
+          <span id="q-topic-lbl">РАЗДЕЛ 1</span>
           <span id="q-pct-lbl">0% ПРОЙДЕНО</span>
         </div>
         <div class="seg-bar" id="q-segs"></div>
+        <span class="q-src-badge" id="q-src-badge">РТ-2025/2026</span>
         <p class="q-text" id="q-text"></p>
       </div>
 
@@ -621,7 +679,7 @@
           <div style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase;" id="res-sub-title">ИТОГ</div>
           <div style="font-size:22px; font-weight:800; margin-top:4px;">РЕЗУЛЬТАТ</div>
           <div class="res-pct" id="res-pct">0%</div>
-          <div style="font-size:14px; font-weight:700; color:#cbd5e1;" id="res-count">0 из 38</div>
+          <div style="font-size:14px; font-weight:700; color:#cbd5e1;" id="res-count">0 из 44</div>
         </div>
         <div class="res-pills">
           <span class="res-pill" id="res-best">Лучший результат: 0%</span>
@@ -629,8 +687,9 @@
         </div>
       </div>
 
-      <button class="btn btn-accent" id="btn-retry">Решить ещё раз</button>
-      <button class="btn btn-link" id="btn-to-home">К вариантам</button>
+      <button class="btn btn-accent" id="btn-res-mistakes" style="display:none;">Отработать ошибки</button>
+      <button class="btn btn-dark" id="btn-retry">Пройти раздел заново</button>
+      <button class="btn btn-link" id="btn-to-home">К разделам РИКЗ</button>
     </section>
 
   </div>
@@ -648,18 +707,22 @@
   <!-- НИЖНИЙ ДОК -->
   <div class="dock-wrap hidden" id="dock-wrap">
     <nav class="dock">
-      <button class="dock-btn active" data-tab="v-home">Варианты</button>
+      <button class="dock-btn active" data-tab="v-home">Разделы РИКЗ</button>
       <button class="dock-btn" data-tab="v-train">Тренировка</button>
     </nav>
   </div>
 
-  <!-- ПОДКЛЮЧЕНИЕ ФАЙЛОВ С БАЗАМИ ЗАДАНИЙ -->
-  <script>window.HISTORY_BANK = [];</script>
-  <script src="drt_2026.js"></script>
-  <script src="ce_2026_1.js"></script>
-  <script src="ce_2026_2.js"></script>
-  <script src="ce_2025.js"></script>
-  <script src="rt_all.js"></script>
+  <!-- ФАЙЛЫ РАЗДЕЛОВ ПО НАРАСТАЮЩЕЙ (ПОДКЛЮЧАЮТСЯ АВТОМАТИЧЕСКИ) -->
+  <script>window.HISTORY_SECTIONS = {};</script>
+  <script src="p1_drevnost.js"></script>
+  <script src="p2_rannee.js"></script>
+  <script src="p3_pozdnee.js"></script>
+  <script src="p4_novoe.js"></script>
+  <script src="p5_19v.js"></script>
+  <script src="p6_1917_1945.js"></script>
+  <script src="p7_1945_1991.js"></script>
+  <script src="p8_modern.js"></script>
+  <script src="p9_mix.js"></script>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -670,42 +733,47 @@
       tg?.setBackgroundColor?.("#f4f6fa");
     } catch (e) {}
 
-    const TOPICS = [
-      { id: "ancient", name: "Древность", sub: "До IX в." },
-      { id: "polotsk", name: "Первые государства", sub: "IX–XIII вв." },
-      { id: "vkl", name: "ВКЛ", sub: "XIII–XVI вв." },
-      { id: "rp", name: "Речь Посполитая", sub: "1569–1795 гг." },
-      { id: "imp", name: "Российская империя", sub: "XIX – нач. XX в." },
-      { id: "bssr", name: "XX век и ВОВ", sub: "1917–1991 гг." },
-      { id: "modern", name: "Современная Беларусь", sub: "С 1991 г." }
+    /* === СТРОГИЙ ПОРЯДОК РАЗДЕЛОВ ПО ПРОГРАММЕ РИКЗ === */
+    const SECTIONS_META = [
+      { id: "p1", num: 1, title: "Древность", sub: "Древнейшие цивилизации. Беларусь в догосударственный период" },
+      { id: "p2", num: 2, title: "Раннее и Высокое средневековье", sub: "Первые государства на территории Беларуси (IX–XIII вв.)" },
+      { id: "p3", num: 3, title: "Позднее средневековье. ВКЛ", sub: "Мировые цивилизации и Беларусь в XIII–XV вв." },
+      { id: "p4", num: 4, title: "Раннее Новое время", sub: "Речь Посполитая и мир в XVI–XVIII вв." },
+      { id: "p5", num: 5, title: "XIX — начало XX в.", sub: "Беларусь в Российской империи и Первая мировая война" },
+      { id: "p6", num: 6, title: "1917–1945 гг.", sub: "БССР, Западная Беларусь, Вторая мировая и ВОВ" },
+      { id: "p7", num: 7, title: "Вторая половина 1940-х — 1991 г.", sub: "Восстановление и развитие БССР и мира" },
+      { id: "p8", num: 8, title: "Конец XX — первая четверть XXI в.", sub: "Республика Беларусь и современный мир" },
+      { id: "p9", num: 9, title: "Сквозные задания (обобщение)", sub: "Хронология и личности разных эпох" }
     ];
 
-    // Собираем все варианты и задания из подключённых .js файлов
-    const VARIANTS = Array.isArray(window.HISTORY_BANK) ? window.HISTORY_BANK : [];
-    const ALL_QUESTIONS = [];
-    VARIANTS.forEach(v => {
-      (v.questions || []).forEach((q, idx) => {
-        ALL_QUESTIONS.push({ ...q, _uid: `${v.id}_${idx}`, _varTitle: v.title });
-      });
+    const SECTIONS = SECTIONS_META.map(s => {
+      const raw = Array.isArray(window.HISTORY_SECTIONS[s.id]) ? window.HISTORY_SECTIONS[s.id] : [];
+      const questions = raw.map((q, i) => ({ ...q, _uid: `${s.id}_${i}`, _secId: s.id, _secTitle: s.title }));
+      return { ...s, questions };
     });
 
-    const STORE_KEY = "reshalka_history_v3";
+    const ALL_QUESTIONS = SECTIONS.flatMap(s => s.questions);
+    const Q_BY_UID = Object.fromEntries(ALL_QUESTIONS.map(q => [q._uid, q]));
+
+    const STORE_KEY = "reshalka_history_rikz_v1";
     let state = (() => {
       try {
         return JSON.parse(localStorage.getItem(STORE_KEY)) || {
-          name: "", weeklyPoints: 0, weeklyGoal: 100, bestVar: {}, progVar: {}
+          name: "", weeklyPoints: 0, weeklyGoal: 100, bestSec: {}, secSession: {}, mistakes: []
         };
       } catch (e) {
-        return { name: "", weeklyPoints: 0, weeklyGoal: 100, bestVar: {}, progVar: {} };
+        return { name: "", weeklyPoints: 0, weeklyGoal: 100, bestSec: {}, secSession: {}, mistakes: [] };
       }
     })();
 
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
-    const norm = s => String(s || "").trim().toLowerCase().replace(/ё/g, "е").replace(/[^а-яa-z0-9]/g, "");
+    const norm = s => String(s || "").trim().toLowerCase().replace(/ё/g, "е").replace(/a/g, "а").replace(/[^а-яa-z0-9]/g, "");
     const normSet = s => [...new Set(String(s || "").replace(/[^1-9]/g, "").split(""))].sort().join("");
 
-    let selectedTopics = new Set();
+    let selectedSecs = new Set();
+    let trainMistakesMode = false;
     let session = null;
+    let lastWrongUids = [];
 
     function showView(id, dock = true) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -724,311 +792,85 @@
       const left = Math.max(0, state.weeklyGoal - state.weeklyPoints);
       document.getElementById("goal-now").textContent = state.weeklyPoints;
       document.getElementById("goal-left").textContent = left ? `Осталось ${left}` : "Цель выполнена!";
-      document.getElementById("hero-total-note").textContent = `В базе загружено вариантов: ${VARIANTS.length} • заданий: ${ALL_QUESTIONS.length}`;
+      const loadedSecs = SECTIONS.filter(s => s.questions.length > 0).length;
+      document.getElementById("hero-total-note").textContent = `Загружено разделов: ${loadedSecs} из 9 • заданий: ${ALL_QUESTIONS.length}`;
       renderSegs(document.getElementById("goal-segs"), state.weeklyPoints, state.weeklyGoal);
 
-      const hwWrap = document.getElementById("hw-list");
-      hwWrap.innerHTML = "";
-      if (VARIANTS.length === 0) {
-        hwWrap.innerHTML = `<div class="hw-card"><div class="hw-title">Файлы с базами ещё не добавлены</div><div class="hw-meta">Создай в репозитории файл drt_2026.js и остальные базы — они появятся здесь автоматически.</div></div>`;
-        document.getElementById("btn-hero-go").disabled = true;
-        return;
+      const firstReady = SECTIONS.find(s => s.questions.length > 0);
+      const heroBtn = document.getElementById("btn-hero-go");
+      heroBtn.disabled = !firstReady;
+      if (firstReady) {
+        const saved = state.secSession[firstReady.id];
+        heroBtn.textContent = saved && saved.idx > 0 ? `Продолжить: ${firstReady.title}` : `Начать: ${firstReady.title}`;
       }
-      document.getElementById("btn-hero-go").disabled = false;
 
-      VARIANTS.forEach((v, idx) => {
-        const total = v.questions.length;
-        const done = state.progVar[v.id] || 0;
-        const best = state.bestVar[v.id];
-        const pct = Math.round((done / Math.max(1, total)) * 100);
+      const list = document.getElementById("sec-list");
+      list.innerHTML = "";
+      SECTIONS.forEach(s => {
+        const total = s.questions.length;
+        const saved = state.secSession[s.id];
+        const best = state.bestSec[s.id];
+        const doneNow = saved ? saved.idx : (best !== undefined ? total : 0);
+        const pct = total ? Math.round((doneNow / total) * 100) : 0;
+
         const card = document.createElement("div");
-        card.className = "hw-card";
-        card.innerHTML = `
-          <div class="hw-head">
-            <div class="hw-num ${best !== undefined ? "done" : ""}">${idx + 1}</div>
-            <div>
-              <h3 class="hw-title">${v.title}</h3>
-              <div class="hw-meta">${v.meta || `${total} заданий`}</div>
+        card.className = "hw-card" + (total === 0 ? " empty" : "");
+
+        if (total === 0) {
+          card.innerHTML = `
+            <div class="hw-head">
+              <div class="hw-num">${s.num}</div>
+              <div>
+                <h3 class="hw-title">${s.title}</h3>
+                <div class="hw-meta">${s.sub}</div>
+              </div>
             </div>
-          </div>
-          <div class="prog-line"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <div class="hw-stats">
-            <span>Решено ${done} из ${total}</span>
-            <span>${best !== undefined ? `Лучший: ${best}%` : ""}</span>
-          </div>
-          <button class="btn ${best !== undefined ? "btn-dark" : "btn-accent"}">${best !== undefined ? "Решить ещё раз" : (done > 0 ? "Продолжить" : "Начать")}</button>
-        `;
-        card.querySelector("button").onclick = () => startQuiz({ mode: "var", varId: v.id, title: v.title, questions: v.questions });
-        hwWrap.appendChild(card);
+            <div class="hw-stats"><span>Ждёт файл ${s.id}_*.js</span></div>
+          `;
+        } else {
+          const inProg = saved && saved.idx > 0 && saved.idx < total;
+          card.innerHTML = `
+            <div class="hw-head">
+              <div class="hw-num ${best !== undefined ? "done" : ""}">${s.num}</div>
+              <div>
+                <h3 class="hw-title">${s.title}</h3>
+                <div class="hw-meta">${s.sub}</div>
+              </div>
+            </div>
+            <div class="prog-line"><div class="prog-fill" style="width:${pct}%"></div></div>
+            <div class="hw-stats">
+              <span>${inProg ? `Остановился на ${saved.idx + 1} из ${total}` : `Всего ${total} заданий`}</span>
+              <span>${best !== undefined ? `Лучший: ${best}%` : ""}</span>
+            </div>
+            ${inProg ? `
+              <div class="btn-row">
+                <button class="btn btn-accent" data-act="cont">Продолжить</button>
+                <button class="btn btn-soft" data-act="new">Сначала</button>
+              </div>
+            ` : `
+              <button class="btn ${best !== undefined ? "btn-dark" : "btn-accent"}" data-act="new">${best !== undefined ? "Решить ещё раз" : "Начать раздел"}</button>
+            `}
+          `;
+          const contBtn = card.querySelector('[data-act="cont"]');
+          const newBtn = card.querySelector('[data-act="new"]');
+          if (contBtn) contBtn.onclick = () => startSection(s.id, true);
+          if (newBtn) newBtn.onclick = () => startSection(s.id, false);
+        }
+        list.appendChild(card);
       });
     }
 
     function renderTrain() {
       document.getElementById("train-goal").textContent = state.weeklyPoints;
-      document.getElementById("all-topics-title").textContent = `ВСЕ ТЕМЫ (${ALL_QUESTIONS.length} заданий)`;
-      document.getElementById("btn-all-topics").classList.toggle("active", selectedTopics.size === 0);
+      document.getElementById("all-topics-title").textContent = `ВСЕ РАЗДЕЛЫ (${ALL_QUESTIONS.length} заданий)`;
+      document.getElementById("btn-all-topics").classList.toggle("active", !trainMistakesMode && selectedSecs.size === 0);
 
-      const grid = document.getElementById("topics-grid");
-      grid.innerHTML = "";
-      TOPICS.forEach(t => {
-        const count = ALL_QUESTIONS.filter(q => q.topic === t.id).length;
-        const active = selectedTopics.has(t.id);
-        const btn = document.createElement("button");
-        btn.className = "topic-tile" + (active ? " active" : "");
-        btn.innerHTML = `
-          <div class="check-dot">${active ? "✓" : ""}</div>
-          <div class="topic-tile-name">${t.name}</div>
-          <div class="topic-tile-sub">${t.sub} • ${count} зад.</div>
-        `;
-        btn.onclick = () => {
-          if (selectedTopics.has(t.id)) selectedTopics.delete(t.id);
-          else selectedTopics.add(t.id);
-          renderTrain();
-        };
-        grid.appendChild(btn);
-      });
-    }
-
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function startQuiz({ mode, varId = null, title, questions }) {
-      if (!questions || !questions.length) return;
-      const list = mode === "train" ? shuffle(questions).slice(0, 20) : [...questions];
-      session = { mode, varId, title, questions: list, idx: 0, correct: 0, picked: null, pickedMulti: [], checked: false };
-      showView("v-quiz", false);
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      const q = session.questions[session.idx];
-      const total = session.questions.length;
-      const pct = Math.round((session.idx / total) * 100);
-      const topicObj = TOPICS.find(t => t.id === q.topic);
-
-      document.getElementById("q-counter").textContent = `${String(session.idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`;
-      document.getElementById("q-topic-lbl").textContent = `${q.code ? q.code + " • " : ""}${topicObj ? topicObj.name : "История"}`;
-      document.getElementById("q-pct-lbl").textContent = `${pct}% пройдено`;
-      renderSegs(document.getElementById("q-segs"), session.idx, total);
-      document.getElementById("q-text").textContent = q.q;
-
-      const optsWrap = document.getElementById("q-opts");
-      const inp = document.getElementById("q-input");
-      const hint = document.getElementById("q-hint");
-      optsWrap.innerHTML = "";
-      inp.className = "pill-input";
-      inp.value = "";
-      inp.disabled = false;
-      hint.style.display = "none";
-      session.picked = null;
-      session.pickedMulti = [];
-
-      if (q.type === "single" || q.type === "multi") {
-        inp.style.display = "none";
-        optsWrap.style.display = "flex";
-        if (q.type === "multi") {
-          hint.style.display = "block";
-          hint.textContent = "Выбери все верные варианты (несколько цифр).";
-        }
-        q.opts.forEach((text, i) => {
-          const b = document.createElement("button");
-          b.className = "opt-btn";
-          b.innerHTML = `<span class="opt-num">${i + 1}</span><span>${text}</span>`;
-          b.onclick = () => {
-            if (session.checked) return;
-            if (q.type === "single") {
-              session.picked = i;
-              optsWrap.querySelectorAll(".opt-btn").forEach((el, idx) => el.classList.toggle("selected", idx === i));
-              document.getElementById("btn-answer").disabled = false;
-            } else {
-              const num = i + 1;
-              const pos = session.pickedMulti.indexOf(num);
-              if (pos >= 0) session.pickedMulti.splice(pos, 1);
-              else session.pickedMulti.push(num);
-              b.classList.toggle("selected", session.pickedMulti.includes(num));
-              document.getElementById("btn-answer").disabled = session.pickedMulti.length === 0;
-            }
-          };
-          optsWrap.appendChild(b);
-        });
+      const validMistakes = (state.mistakes || []).filter(uid => Q_BY_UID[uid]);
+      const mBtn = document.getElementById("btn-mistakes-train");
+      if (validMistakes.length > 0) {
+        mBtn.style.display = "flex";
+        document.getElementById("mistakes-sub").textContent = `${validMistakes.length} заданий к повторению`;
+        mBtn.classList.toggle("active", trainMistakesMode);
       } else {
-        optsWrap.style.display = "none";
-        inp.style.display = "block";
-        hint.style.display = "block";
-        if (q.type === "order") {
-          inp.type = "tel";
-          inp.placeholder = "Например: 2413";
-          hint.textContent = "Запиши цифры в правильной последовательности без пробелов.";
-        } else if (q.type === "match") {
-          inp.type = "text";
-          inp.placeholder = "Например: А1Б2В3";
-          hint.textContent = "Запиши сочетания букв и цифр без пробелов (например: А2Б4В1).";
-        } else {
-          const isNum = /^\d+$/.test(String(q.ans));
-          inp.type = isNum ? "tel" : "text";
-          inp.placeholder = isNum ? "Введите год (например: 1990)" : "Введите слово...";
-          hint.textContent = isNum ? "Запиши год цифрами." : "Запиши слово без лишних знаков.";
-        }
-        inp.oninput = () => {
-          document.getElementById("btn-answer").disabled = inp.value.trim().length === 0;
-        };
-      }
-
-      document.getElementById("q-explain").classList.remove("show");
-      document.getElementById("btn-answer").style.display = "inline-flex";
-      document.getElementById("btn-answer").disabled = true;
-      document.getElementById("btn-next").style.display = "none";
-    }
-
-    function checkAnswer() {
-      if (session.checked) return;
-      const q = session.questions[session.idx];
-      let ok = false;
-
-      if (q.type === "single") {
-        if (session.picked === null) return;
-        ok = session.picked === q.ans;
-        document.querySelectorAll("#q-opts .opt-btn").forEach((el, i) => {
-          el.classList.remove("selected");
-          if (i === q.ans) el.classList.add("ok");
-          else if (i === session.picked && !ok) el.classList.add("err");
-        });
-      } else if (q.type === "multi") {
-        if (!session.pickedMulti.length) return;
-        const userStr = normSet(session.pickedMulti.join(""));
-        const rightStr = normSet(q.ans);
-        ok = userStr === rightStr;
-        const rightSet = new Set(rightStr.split("").map(Number));
-        const userSet = new Set(session.pickedMulti);
-        document.querySelectorAll("#q-opts .opt-btn").forEach((el, i) => {
-          const num = i + 1;
-          el.classList.remove("selected");
-          if (rightSet.has(num)) el.classList.add("ok");
-          else if (userSet.has(num)) el.classList.add("err");
-        });
-      } else {
-        const inp = document.getElementById("q-input");
-        const val = inp.value.trim();
-        if (!val) return;
-        inp.disabled = true;
-        ok = norm(val) === norm(q.ans);
-        inp.classList.add(ok ? "ok" : "err");
-      }
-
-      session.checked = true;
-      if (ok) session.correct++;
-
-      const exp = document.getElementById("q-explain");
-      const rightLabel = q.type === "single" ? (q.ans + 1) : q.ans;
-      exp.textContent = (ok ? "Верно! " : `Неверно (ответ: ${rightLabel}). `) + (q.exp || "");
-      exp.classList.add("show");
-
-      document.getElementById("btn-answer").style.display = "none";
-      const nextBtn = document.getElementById("btn-next");
-      nextBtn.textContent = session.idx + 1 < session.questions.length ? "Дальше →" : "Посмотреть результат";
-      nextBtn.style.display = "inline-flex";
-    }
-
-    function finishQuiz() {
-      const total = session.questions.length;
-      const pct = Math.round((session.correct / total) * 100);
-      state.weeklyPoints += session.correct;
-      if (session.mode === "var" && session.varId) {
-        state.progVar[session.varId] = total;
-        state.bestVar[session.varId] = Math.max(state.bestVar[session.varId] || 0, pct);
-      }
-      save();
-
-      document.getElementById("res-sub-title").textContent = session.title;
-      document.getElementById("res-pct").textContent = `${pct}%`;
-      document.getElementById("res-count").textContent = `${session.correct} из ${total}`;
-      const best = session.varId ? state.bestVar[session.varId] : pct;
-      document.getElementById("res-best").textContent = `Лучший результат: ${best}%`;
-      document.getElementById("res-added").textContent = `+${session.correct} к цели недели`;
-
-      showView("v-result", false);
-    }
-
-    document.getElementById("btn-login").onclick = () => {
-      const val = document.getElementById("login-name").value.trim();
-      state.name = val || tg?.initDataUnsafe?.user?.first_name || "Ученик";
-      save();
-      renderHome();
-      showView("v-home", true);
-    };
-
-    document.getElementById("btn-hero-go").onclick = () => {
-      if (!VARIANTS.length) return;
-      const v = VARIANTS[0];
-      startQuiz({ mode: "var", varId: v.id, title: v.title, questions: v.questions });
-    };
-
-    document.getElementById("btn-all-topics").onclick = () => {
-      selectedTopics.clear();
-      renderTrain();
-    };
-
-    document.getElementById("btn-start-train").onclick = () => {
-      const pool = selectedTopics.size === 0
-        ? ALL_QUESTIONS
-        : ALL_QUESTIONS.filter(q => selectedTopics.has(q.topic));
-      startQuiz({ mode: "train", title: "Тренировка", questions: pool });
-    };
-
-    document.getElementById("btn-quiz-back").onclick = () => { renderHome(); showView("v-home", true); };
-    document.getElementById("btn-answer").onclick = checkAnswer;
-    document.getElementById("q-input").addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        if (!session.checked) checkAnswer();
-        else document.getElementById("btn-next").click();
-      }
-    });
-
-    document.getElementById("btn-next").onclick = () => {
-      session.idx++;
-      session.checked = false;
-      if (session.idx < session.questions.length) renderQuestion();
-      else finishQuiz();
-    };
-
-    document.getElementById("btn-retry").onclick = () => {
-      startQuiz({ mode: session.mode, varId: session.varId, title: session.title, questions: session.questions });
-    };
-    const backToHome = () => { renderHome(); showView("v-home", true); };
-    document.getElementById("btn-res-back").onclick = backToHome;
-    document.getElementById("btn-to-home").onclick = backToHome;
-
-    document.getElementById("btn-report").onclick = () => {
-      document.getElementById("report-text").value = "";
-      document.getElementById("report-modal").classList.add("open");
-    };
-    document.getElementById("btn-cancel-report").onclick = () => document.getElementById("report-modal").classList.remove("open");
-    document.getElementById("btn-send-report").onclick = () => {
-      document.getElementById("report-modal").classList.remove("open");
-      tg?.showAlert?.("Спасибо! Сообщение об ошибке отправлено.");
-    };
-
-    document.querySelectorAll(".dock-btn").forEach(btn => {
-      btn.onclick = () => {
-        const tab = btn.dataset.tab;
-        if (tab === "v-home") renderHome();
-        if (tab === "v-train") renderTrain();
-        showView(tab, true);
-      };
-    });
-
-    const tgName = tg?.initDataUnsafe?.user?.first_name;
-    if (tgName && !state.name) document.getElementById("login-name").value = tgName;
-    if (state.name) {
-      renderHome();
-      showView("v-home", true);
-    }
-  </script>
-</body>
-</html>
+        mBtn.style.display = "none";
+        trainMistakesMode = false
