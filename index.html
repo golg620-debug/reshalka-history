@@ -569,7 +569,7 @@
         <div class="check-dot">✓</div>
         <div>
           <div style="font-size:14.5px; font-weight:800;" id="all-topics-title">ВСЕ ТЕМЫ</div>
-          <div style="font-size:12px; opacity:0.75; margin-top:2px;">Случайный микс из 20 заданий</div>
+          <div style="font-size:12px; opacity:0.75; margin-top:2px;">Все задания в случайном порядке</div>
         </div>
       </button>
 
@@ -654,17 +654,17 @@
     </nav>
   </div>
 
-  <!-- ПОДКЛЮЧЕНИЕ ВСЕХ 9 ФАЙЛОВ ПО РАЗДЕЛАМ (С СБРОСОМ КЭША ?v=3) -->
+  <!-- ПОДКЛЮЧЕНИЕ ВСЕХ 9 ФАЙЛОВ ПО РАЗДЕЛАМ (С СБРОСОМ КЭША ?v=4) -->
   <script>window.HISTORY_BANK = [];</script>
-  <script src="p1_drevnost.js?v=3"></script>
-  <script src="p2_rannee.js?v=3"></script>
-  <script src="p3_pozdnee.js?v=3"></script>
-  <script src="p4_novoe.js?v=3"></script>
-  <script src="p5_19v.js?v=3"></script>
-  <script src="p6_1917_1945.js?v=3"></script>
-  <script src="p7_1945_1991.js?v=3"></script>
-  <script src="p8_modern.js?v=3"></script>
-  <script src="p9_mix.js?v=3"></script>
+  <script src="p1_drevnost.js?v=4"></script>
+  <script src="p2_rannee.js?v=4"></script>
+  <script src="p3_pozdnee.js?v=4"></script>
+  <script src="p4_novoe.js?v=4"></script>
+  <script src="p5_19v.js?v=4"></script>
+  <script src="p6_1917_1945.js?v=4"></script>
+  <script src="p7_1945_1991.js?v=4"></script>
+  <script src="p8_modern.js?v=4"></script>
+  <script src="p9_mix.js?v=4"></script>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -819,7 +819,7 @@
 
     function startQuiz({ mode, varId = null, title, questions }) {
       if (!questions || !questions.length) return;
-      const list = mode === "train" ? shuffle(questions).slice(0, 20) : [...questions];
+      const list = shuffle(questions);
       session = { mode, varId, title, questions: list, idx: 0, correct: 0, picked: null, pickedMulti: [], checked: false };
       showView("v-quiz", false);
       renderQuestion();
